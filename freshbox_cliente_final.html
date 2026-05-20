@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Fresh Box</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --green: #1B5E20; --green-mid: #2E7D32; --green-light: #43A047;
+  --green-bg: #E8F5E9; --green-border: #A5D6A7;
+  --text: #1C1C1C; --text-2: #555; --text-3: #999;
+  --line: #E8E8E8; --bg: #F5F5F5; --white: #fff;
+  --amber: #F57C00; --amber-bg: #FFF3E0;
+  --r: 12px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* HEADER */
+.hdr { background: var(--green); color: #fff; padding: 14px 18px 12px; position: sticky; top: 0; z-index: 50; }
+.hdr-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.hdr-logo { font-size: 13px; opacity: .75; font-weight: 500; letter-spacing: .02em; }
+.hdr-client { font-size: 20px; font-weight: 800; margin-top: 2px; line-height: 1.2; }
+.hdr-date { font-size: 12px; opacity: .65; margin-top: 3px; }
+.hdr-pill { background: rgba(255,255,255,.18); border-radius: 20px; padding: 5px 13px; font-size: 13px; font-weight: 700; white-space: nowrap; margin-top: 4px; }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* SEARCH */
+.search-wrap { background: #fff; padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 80px; z-index: 40; }
+.search-inp {
+  width: 100%; padding: 10px 12px 10px 36px;
+  border: 1.5px solid var(--line); border-radius: 10px;
+  font-size: 15px; color: var(--text); background: var(--bg); outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 11px center;
+}
+.search-inp:focus { border-color: var(--green-light); background: #fff; }
+
+/* PRODUCT LIST */
+.prod-list { padding-bottom: 110px; }
+.sec-label { padding: 9px 16px 5px; font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; background: var(--bg); position: sticky; top: 132px; z-index: 30; }
+
+.prod-row { display: flex; align-items: center; background: #fff; border-bottom: 1px solid var(--line); padding: 13px 14px; gap: 10px; transition: background .1s; }
+.prod-row.on { background: var(--green-bg); }
+.prod-name { flex: 1; font-size: 15px; line-height: 1.35; }
+.prod-name.on { color: var(--green); font-weight: 500; }
+
+.qty-wrap { display: flex; align-items: center; flex-shrink: 0; }
+.q-btn { width: 36px; height: 36px; background: #fff; border: 1.5px solid var(--line); font-size: 22px; font-weight: 300; color: var(--text-2); cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; transition: all .1s; }
+.q-btn.m { border-radius: 8px 0 0 8px; border-right: none; }
+.q-btn.p { border-radius: 0 8px 8px 0; border-left: none; }
+.q-btn:active { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+.q-inp { width: 42px; height: 36px; text-align: center; border: 1.5px solid var(--line); border-left: none; border-right: none; font-size: 16px; font-weight: 600; color: var(--text); background: #fff; outline: none; -moz-appearance: textfield; }
+.q-inp::-webkit-inner-spin-button, .q-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
+.q-inp.on { color: var(--green); background: var(--green-bg); border-color: var(--green-border); }
+
+.empty-state { text-align: center; padding: 52px 24px; color: var(--text-3); font-size: 15px; }
+
+/* BOTTOM BAR */
+.bot-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); padding: 11px 14px; padding-bottom: max(11px, env(safe-area-inset-bottom)); z-index: 100; transition: transform .2s; }
+.bot-bar.off { transform: translateY(100%); }
+.btn-main { width: 100%; padding: 15px 18px; background: var(--green); color: #fff; border: none; border-radius: var(--r); font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.btn-main:active { background: var(--green-mid); }
+.btn-pill { background: rgba(255,255,255,.22); border-radius: 20px; padding: 3px 11px; font-size: 13px; font-weight: 600; }
+
+/* REVIEW */
+.rev-body { padding: 14px 14px 120px; }
+.rev-title { font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.rev-card { background: #fff; border-radius: var(--r); overflow: hidden; margin-bottom: 16px; }
+.rev-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; border-bottom: 1px solid var(--line); }
+.rev-row:last-child { border-bottom: none; }
+.rev-name { font-size: 15px; flex: 1; padding-right: 12px; line-height: 1.3; }
+.rev-qty { font-size: 17px; font-weight: 800; color: var(--green); }
+
+.notes-wrap { background: #fff; border-radius: var(--r); padding: 14px 15px; margin-bottom: 14px; }
+.notes-lbl { font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
+.notes-ta { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 15px; color: var(--text); resize: none; min-height: 75px; outline: none; font-family: inherit; background: var(--bg); }
+.notes-ta:focus { border-color: var(--green-light); background: #fff; }
+
+.info-box { background: var(--amber-bg); border: 1px solid #FFCC80; border-radius: 10px; padding: 11px 14px; font-size: 13px; color: var(--amber); line-height: 1.5; margin-bottom: 16px; }
+
+.btn-confirm { width: 100%; padding: 16px; background: var(--green); color: #fff; border: none; border-radius: var(--r); font-size: 17px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+.btn-confirm:active { background: var(--green-mid); }
+.btn-back { width: 100%; padding: 13px; background: transparent; color: var(--text-2); border: 1.5px solid var(--line); border-radius: var(--r); font-size: 15px; font-weight: 600; cursor: pointer; }
+
+/* SUCCESS */
+.ok-wrap { text-align: center; padding: 44px 22px; }
+.ok-icon { font-size: 60px; margin-bottom: 14px; }
+.ok-title { font-size: 24px; font-weight: 800; color: var(--green); margin-bottom: 8px; }
+.ok-sub { font-size: 15px; color: var(--text-2); line-height: 1.6; margin-bottom: 30px; }
+.wa-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; background: #25D366; color: #fff; border: none; border-radius: var(--r); font-size: 17px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+.new-btn { width: 100%; padding: 13px; background: var(--bg); color: var(--text-2); border: none; border-radius: var(--r); font-size: 15px; font-weight: 600; cursor: pointer; }
+
+/* UNKNOWN */
+.unk-wrap { padding: 56px 24px; text-align: center; }
+.unk-icon { font-size: 48px; margin-bottom: 14px; }
+.unk-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.unk-sub { font-size: 15px; color: var(--text-2); line-height: 1.6; }
+
+/* SENDING OVERLAY */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; align-items: center; justify-content: center; }
+.overlay.on { display: flex; }
+.overlay-box { background: #fff; border-radius: 16px; padding: 32px 28px; text-align: center; width: 260px; }
+.overlay-icon { font-size: 36px; margin-bottom: 10px; }
+.overlay-txt { font-size: 16px; font-weight: 600; color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-logo">🥦 FRESH BOX</div>
+      <div class="hdr-client" id="hdrClient"></div>
+      <div class="hdr-date" id="hdrDate"></div>
+    </div>
+    <div class="hdr-pill" id="hdrPill">0</div>
+  </div>
+</div>
+
+<!-- ORDER SCREEN -->
+<div class="screen active" id="sOrder">
+  <div class="search-wrap">
+    <input class="search-inp" id="searchInp" type="search" placeholder="" oninput="doFilter()" autocomplete="off" autocorrect="off" spellcheck="false" />
+  </div>
+  <div class="prod-list" id="prodList"></div>
+</div>
+
+<!-- REVIEW SCREEN -->
+<div class="screen" id="sReview">
+  <div class="rev-body">
+    <div class="rev-title" id="revTitle"></div>
+    <div class="rev-card" id="revItems"></div>
+    <div class="notes-wrap">
+      <div class="notes-lbl" id="notesLbl"></div>
+      <textarea class="notes-ta" id="notesInp" id="notesInp" rows="3"></textarea>
+    </div>
+    <div class="info-box" id="infoBox"></div>
+    <button class="btn-confirm" id="btnConfirm" onclick="confirmOrder()"></button>
+    <button class="btn-back" id="btnBack" onclick="goBackToOrder()"></button>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="screen" id="sOk">
+  <div class="ok-wrap">
+    <div class="ok-icon">✅</div>
+    <div class="ok-title" id="okTitle"></div>
+    <div class="ok-sub" id="okSub"></div>
+    <button class="wa-btn" onclick="sendWA()"><span style="font-size:22px">💬</span> <span id="waBtnTxt"></span></button>
+    <button class="new-btn" id="btnNew" onclick="resetAll()"></button>
+  </div>
+</div>
+
+<!-- UNKNOWN SCREEN -->
+<div class="screen" id="sUnknown">
+  <div class="unk-wrap">
+    <div class="unk-icon">🔗</div>
+    <div class="unk-title" id="unkTitle"></div>
+    <div class="unk-sub" id="unkSub"></div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bot-bar off" id="botBar">
+  <button class="btn-main" onclick="goToReview()">
+    <span id="btnMainTxt"></span>
+    <span class="btn-pill" id="botPill">0</span>
+  </button>
+</div>
+
+<!-- SENDING OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <div class="overlay-icon">📤</div>
+    <div class="overlay-txt" id="overlayTxt"></div>
+  </div>
+</div>
+
+<script>
+// ══ CATALOG ══
+const CATALOG={"ACUYO":[{"n":"Cilantro Each","w":"FRESH POINT","f":17},{"n":"Cucumber 3ct","w":"FRESH POINT","f":16},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":14},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":13},{"n":"CAULIFLOWER HEADS 12 S","w":"FD","f":13},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":13},{"n":"TOMATILLO MEX 10 LB","w":"VWP","f":11},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":9},{"n":"Oranges 5lb","w":"FRESH POINT","f":8},{"n":"Pineapple Each","w":"FRESH POINT","f":7},{"n":"Green Pepper 5lb","w":"FRESH POINT","f":7},{"n":"RED  BELL PEPPERS CHOICE MEX 11 LBS","w":"FD","f":7},{"n":"Mango Each","w":"FRESH POINT","f":6},{"n":"ARUGULA 2 x 2LB","w":"FRESH POINT","f":4},{"n":"Limes 5lb","w":"FRESH POINT","f":3},{"n":"Beets 5lb","w":"FRESH POINT","f":3},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":3},{"n":"SERRANO PEPPERS SERRANO MEX 10 LBS","w":"VWP","f":3},{"n":"Red onion 5LB","w":"FRESH POINT","f":2},{"n":"Serrano 1 lb","w":"FRESH POINT","f":2},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":2},{"n":"Grapefruit 4ct","w":"FRESH POINT","f":2},{"n":"RASPBERRY 6 OZ","w":"FRESH POINT","f":2},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":2},{"n":"Mint 4oz","w":"FRESH POINT","f":2},{"n":"Banana Leaf Frozen 454gr.","w":"FRESH POINT","f":2},{"n":"Juice Lime 1/2 Gal","w":"FRESH POINT","f":1},{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":1},{"n":"Mangoes Haden 12's","w":"VWP","f":1},{"n":"MUSHROOMS WHITE JBO 5 LB","w":"FRESH POINT","f":1},{"n":"ONION WHITE  JBO WASH 50 LBS","w":"FD","f":1},{"n":"Carrot 5LB","w":"FRESH POINT","f":1},{"n":"Kiwi 6 ct","w":"FRESH POINT","f":1},{"n":"Mushroom White #3","w":"FRESH POINT","f":1},{"n":"Potato Baker 100 Ct 5lb","w":"FRESH POINT","f":1},{"n":"HABANERO PEPPERS HABANERO MEX 10 LBS","w":"VWP","f":1},{"n":"Tomato Grape 1lb","w":"FRESH POINT","f":1},{"n":"Lemons 5lb","w":"FRESH POINT","f":1},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":1}],"ADELITAS":[{"n":"Cilantro Each","w":"FRESH POINT","f":8},{"n":"Lettuce Iceberg 3ct","w":"FRESH POINT","f":8},{"n":"Serrano 1 lb","w":"FRESH POINT","f":8},{"n":"Green Pepper 5lb","w":"FRESH POINT","f":5},{"n":"Radish 3 ct","w":"FRESH POINT","f":5},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":4},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":3},{"n":"Brocoli Each","w":"FRESH POINT","f":3},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":2},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":2},{"n":"TOMATOES  5X6 MEX 25 LBS","w":"VWP","f":2},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":2},{"n":"Zuccini 5lb","w":"FRESH POINT","f":2},{"n":"AVOCADOES HASS MEX 20´S GREEN","w":"VWP","f":1}],"BRENTW":[{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":29},{"n":"MUSHROOMS BROWN JBO 5 LB","w":"PT","f":27},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":25},{"n":"Green O 3ct","w":"FRESH POINT","f":24},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":23},{"n":"Cucumber 3ct","w":"FRESH POINT","f":23},{"n":"Tomato Grape 1lb","w":"FRESH POINT","f":22},{"n":"Red onion 5LB","w":"FRESH POINT","f":21},{"n":"Pineapple Each","w":"FRESH POINT","f":20},{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":19},{"n":"Milk 2% 4Lt","w":"FRESH POINT","f":18},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":17},{"n":"Mint 4oz","w":"FRESH POINT","f":17},{"n":"Juice Lime 1/2 Gal","w":"FRESH POINT","f":16},{"n":"Basil 4oz","w":"FRESH POINT","f":11},{"n":"Dill 4oz","w":"FRESH POINT","f":10},{"n":"Potato mini mix 25lb","w":"FRESH POINT","f":10},{"n":"Parsley 4oz","w":"FRESH POINT","f":9},{"n":"RASPBERRY 6 OZ","w":"FRESH POINT","f":9},{"n":"Half & Half 1lt","w":"FRESH POINT","f":8},{"n":"Lemons 5lb","w":"FRESH POINT","f":8},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":7},{"n":"Carrot 5LB","w":"FRESH POINT","f":6},{"n":"Oat Milk Case","w":"FRESH POINT","f":6},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":5},{"n":"Grapefruit 4ct","w":"FRESH POINT","f":5},{"n":"ORANGES 88´S Victor","w":"VWP","f":5},{"n":"Cantalope Each","w":"FRESH POINT","f":4},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":4},{"n":"Juice Lemon 1/2 Gal","w":"FRESH POINT","f":3},{"n":"Rosemary 4oz","w":"FRESH POINT","f":3},{"n":"Ginger 5Lb","w":"FRESH POINT","f":3},{"n":"ORANGES 72´S Victor","w":"VWP","f":3},{"n":"ORANGES 88´S COUNT CALIF US","w":"ORANGES 88´S COUNT CALIF US","f":2},{"n":"Bananas Normal 5lb","w":"FRESH POINT","f":2},{"n":"Beets 5lb","w":"FRESH POINT","f":2},{"n":"Brocolinni 18s","w":"FRESH POINT","f":2},{"n":"Green Cabbage Each","w":"FRESH POINT","f":2},{"n":"TOMATILLO MEX 10 LB","w":"VWP","f":2},{"n":"Mint 1lb","w":"FRESH POINT","f":2},{"n":"CARROT JBO CHINA 10KG","w":"VWP","f":1},{"n":"Coconut Milk Arroy D","w":"FRESH POINT","f":1},{"n":"HABANERO PEPPERS HABANERO MEX 10 LBS","w":"VWP","f":1},{"n":"PINEAPPLE, 8 CT","w":"VWP","f":1},{"n":"CUCUMBERS LE MED  12'S","w":"VWP","f":1},{"n":"Mushroom Cremini #1","w":"FRESH POINT","f":1},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":1},{"n":"Grapefruit Juice","w":"FRESH POINT","f":1},{"n":"PINEAPPLE, 6 CT","w":"VWP","f":1}],"BRUNCH":[{"n":"Green Grapes 2lb","w":"FRESH POINT","f":15},{"n":"BLUEBERRY 12 X 6 OZ","w":"VWP","f":13},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":10},{"n":"STRAWBERRY 8 X 1LB","w":"VWP","f":9},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":9},{"n":"ORANGES 88´S Victor","w":"VWP","f":9},{"n":"ORANGES 72´S Victor","w":"VWP","f":7},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":5},{"n":"ORANGES 88´S COUNT CALIF US","w":"ORANGES 88´S COUNT CALIF US","f":4},{"n":"Green Pepper 5lb","w":"FRESH POINT","f":4},{"n":"Red Pepper 5lb","w":"FRESH POINT","f":4},{"n":"Yellow Pepper 5lb","w":"FRESH POINT","f":4},{"n":"Strawberry 1lb","w":"FRESH POINT","f":4},{"n":"APPLE GALA WASH 100S","w":"VWP","f":1},{"n":"Blueberry 6oz","w":"FRESH POINT","f":1}],"CACH PG":[{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":9},{"n":"Spinach Wash 2.5 lb","w":"NAP","f":6},{"n":"ONION WHITE  JBO WASH 50 LBS","w":"FD","f":5},{"n":"MUSHROOMS WHITE JBO 5 LB","w":"FRESH POINT","f":5},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":3},{"n":"Limes 5lb","w":"FRESH POINT","f":2},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":2},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":2},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":2},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":2},{"n":"Mushroom White #3","w":"FRESH POINT","f":1},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":1},{"n":"Juice Lime 1/2 Gal","w":"FRESH POINT","f":1},{"n":"AVOCADOES HASS MEX 20´S GREEN","w":"VWP","f":1},{"n":"Red Pepper 5lb","w":"FRESH POINT","f":1},{"n":"Jalapeno 1lb","w":"FRESH POINT","f":1},{"n":"CACTUS PAD (NOPAL) CACTUS PAD MEX 10 LB","w":"VWP","f":1},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":1}],"CACH POCO":[{"n":"ONION WHITE  JBO WASH 50 LBS","w":"FD","f":12},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":8},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":8},{"n":"POTATO YUKON GOLD 50 LB","w":"VWP","f":7},{"n":"Juice Lime 1/2 Gal","w":"FRESH POINT","f":5},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":4},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":3},{"n":"CARROT JBO CHINA 10KG","w":"VWP","f":3},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":3},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":2},{"n":"Green Pepper 5lb","w":"FRESH POINT","f":1},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":1},{"n":"Cilantro Each","w":"FRESH POINT","f":1}],"CAMBIE":[{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":17},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":17},{"n":"LETTUCE  SPRING MIX 3LBS (BAG)","w":"VWP","f":15},{"n":"Green Cabbage Each","w":"FRESH POINT","f":13},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":12},{"n":"Cucumber 3ct","w":"FRESH POINT","f":11},{"n":"MUSHROOMS WHITE JBO 5 LB","w":"FRESH POINT","f":10},{"n":"Celery 3ct","w":"FRESH POINT","f":9},{"n":"RED  BELL PEPPERS CHOICE MEX 11 LBS","w":"FD","f":8},{"n":"Cilantro Each","w":"FRESH POINT","f":8},{"n":"Red Cabbage Each","w":"FRESH POINT","f":7},{"n":"Basil 1lb","w":"VWP","f":6},{"n":"LETTUCE  SPRING MIX 3LBS","w":"LETTUCE  SPRING MIX 3LBS","f":4},{"n":"Green O 3ct","w":"FRESH POINT","f":4},{"n":"LETTUCE  ROMAINE LINER USA 24 CT","w":"VWP","f":4},{"n":"Beets 5lb","w":"FRESH POINT","f":4},{"n":"Carrot 5LB","w":"FRESH POINT","f":3},{"n":"CARROT JBO CHINA 10KG","w":"VWP","f":3},{"n":"Ginger 5Lb","w":"FRESH POINT","f":3},{"n":"Mushroom White #1","w":"FRESH POINT","f":2},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":2},{"n":"Mint 4oz","w":"FRESH POINT","f":2},{"n":"ORANGES 88´S Victor","w":"VWP","f":2},{"n":"Lemons 5lb","w":"FRESH POINT","f":2},{"n":"ORANGES 72´S Victor","w":"VWP","f":2},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":1},{"n":"LETTUCE  SPRING MIX 5 x 3LBS","w":"NAP","f":1},{"n":"Mint 1lb","w":"FRESH POINT","f":1},{"n":"LEMON 115 S COUNT CA","w":"VWP","f":1},{"n":"Dill 4oz","w":"FRESH POINT","f":1},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":1}],"COM BURN":[{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":6},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":3},{"n":"POBLANO PEPPERS MEX 10 LBS","w":"VWP","f":2},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":2},{"n":"TOMATILLO MEX 10 LB","w":"VWP","f":1},{"n":"RED CABBAGE RED CA 45 LB","w":"VWP","f":1},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":1},{"n":"GREEN CABBAGE GREEN US AZ 45 LB","w":"VWP","f":1},{"n":"LEMON 140 S COUNT CA","w":"VWP","f":1},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":1},{"n":"HABANERO PEPPERS HABANERO MEX 10 LBS","w":"VWP","f":1},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":1},{"n":"ONION WHITE  JBO WASH 50 LBS","w":"FD","f":1}],"EL TORITO":[{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":15},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":14},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":13},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":11},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":10},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":9},{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":8},{"n":"Potato Baker 100 Ct 5lb","w":"FRESH POINT","f":7},{"n":"Green O 3ct","w":"FRESH POINT","f":7},{"n":"SERRANO PEPPERS SERRANO MEX 10 LBS","w":"VWP","f":7},{"n":"Strawberry 1lb","w":"FRESH POINT","f":7},{"n":"CUCUMBER BULK MEX","w":"VWP","f":7},{"n":"CARROT JBO CHINA 10KG","w":"VWP","f":6},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":5},{"n":"CUCUMBERS LE MED  12'S","w":"VWP","f":5},{"n":"Mint 1lb","w":"FRESH POINT","f":4},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":4},{"n":"RADISH BUNCH 4 DOZ","w":"VWP","f":4},{"n":"Zuccini 5lb","w":"FRESH POINT","f":3},{"n":"MUSHROOMS WHITE JBO 5 LB","w":"FRESH POINT","f":3},{"n":"Pineapple Each","w":"FRESH POINT","f":3},{"n":"Cilantro Each","w":"FRESH POINT","f":3},{"n":"GRAPEFRUIT 56´S COUNT CALIF US","w":"VWP","f":2},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":2},{"n":"PINEAPPLE, 8 CT","w":"VWP","f":1},{"n":"ORANGES 88´S COUNT CALIF US","w":"ORANGES 88´S COUNT CALIF US","f":1},{"n":"MUSHROOMS BROWN JBO 5 LB","w":"PT","f":1},{"n":"ORANGES 88´S Victor","w":"VWP","f":1},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":1},{"n":"Radish 3 ct","w":"FRESH POINT","f":1},{"n":"Cucumber LE Med 24s","w":"VWP","f":1},{"n":"ORANGES 72´S Victor","w":"VWP","f":1}],"FRESHBOX":[{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":22},{"n":"GARLIC CHINA PEELED 4 x 5 LB","w":"VWP","f":21},{"n":"LETTUCE  ROMAINE LINER USA 24 CT","w":"VWP","f":19},{"n":"CUCUMBERS LE MED  12'S","w":"VWP","f":18},{"n":"PINEAPPLE, 8 CT","w":"VWP","f":15},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":13},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":11},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":9},{"n":"STRAWBERRY 8 X 1LB","w":"VWP","f":8},{"n":"PINEAPPLE, 6 CT","w":"VWP","f":8},{"n":"LETTUCE  ROMAINE ICEBERG USA 24 CT","w":"VWP","f":7},{"n":"RED CABBAGE RED CA 45 LB","w":"VWP","f":6},{"n":"GREEN PEPPER CHOICE 22LBS MEX","w":"VWP","f":6},{"n":"RED  BELL PEPPERS CHOICE MEX 1/9 BU","w":"VWP","f":5},{"n":"GREEN ONION MED MEX 48'S","w":"VWP","f":5},{"n":"LEMON 140 S COUNT CA","w":"VWP","f":5},{"n":"CUCUMBER BULK MEX","w":"VWP","f":4},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":4},{"n":"LETTUCE  SPRING MIX 5 x 3LBS","w":"NAP","f":3},{"n":"GRAPEFRUIT 32´S COUNT CALIF US","w":"0","f":3},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":3},{"n":"CARROT 10 x 5 lbs","w":"VWP","f":3},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":2},{"n":"RASPBERRY 12 X 6 OZ","w":"VWP","f":2},{"n":"GREEN CABBAGE GREEN US AZ 45 LB","w":"VWP","f":2},{"n":"CORN BI COLOR CORN 12x4S","w":"VWP","f":1},{"n":"Limes 5lb","w":"FRESH POINT","f":1},{"n":"Blood Oranges 5 lbs","w":"FRESH POINT","f":1},{"n":"Serrano 1 lb","w":"FRESH POINT","f":1},{"n":"Potatoes Med Red 50lb","w":"VWP","f":1},{"n":"YELLOW  BELL PEPPERS BC 11 LBS","w":"VWP","f":1},{"n":"AVOCADOES HASS MEX 48´S","w":"GBF","f":1},{"n":"Heirloom Tomato 11Lb","w":"FD","f":1},{"n":"Oranges Navel Blue Jay Calif 48s","w":"0","f":1},{"n":"Potatoes Med Red 10x5lb","w":"VWP","f":1},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX WB 38 LBS","w":"VWP","f":1},{"n":"POTATO POTATO RUSSET CELLO BC 10/5 LBS","w":"VWP","f":1},{"n":"ONION WHITE  JBO WASH 50 LBS","w":"FD","f":1},{"n":"Brocoli crown 25 LB","w":"VWP","f":1},{"n":"GRAPEFRUIT 48´S COUNT CALIF US","w":"VWP","f":1},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":1}],"JB CULIN":[{"n":"Spinach Wash 4 x 2.5 lb","w":"FRESH POINT","f":31},{"n":"ARUGULA 2 x 2LB","w":"FRESH POINT","f":24},{"n":"RED  BELL PEPPERS CHOICE MEX 11 LBS","w":"FD","f":23},{"n":"Mushroom White #3","w":"FRESH POINT","f":21},{"n":"Alfalfa Sprout Cup","w":"FRESH POINT","f":21},{"n":"TOMATOES  5X6 MEX 25 LBS","w":"VWP","f":19},{"n":"LETTUCE  ROMAINE LINER USA 24 CT","w":"VWP","f":19},{"n":"Cilantro Each","w":"FRESH POINT","f":18},{"n":"Cucumber 3ct","w":"FRESH POINT","f":15},{"n":"Celery 3ct","w":"FRESH POINT","f":15},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":14},{"n":"Kale 3 ct","w":"FRESH POINT","f":13},{"n":"Carrot 5LB","w":"FRESH POINT","f":10},{"n":"Yellow Onion 5lb","w":"FRESH POINT","f":8},{"n":"Red onion 5LB","w":"FRESH POINT","f":8},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":5},{"n":"CAULIFLOWER HEADS 12 S","w":"FD","f":5},{"n":"Beets 5lb","w":"FRESH POINT","f":5},{"n":"Parsley 3ct US","w":"FRESH POINT","f":5},{"n":"LEEKS 5 LBS","w":"FRESH POINT","f":5},{"n":"Brocoli crown 25 LB","w":"VWP","f":4},{"n":"Rosemary 1lb","w":"FRESH POINT","f":3},{"n":"YAM JEWEL 40 LB","w":"VWP","f":3},{"n":"POTATO YUKON GOLD 50 LB","w":"VWP","f":3},{"n":"TOMATOES  FIELD TOMATO XL MEX 25 LBS","w":"VWP","f":3},{"n":"Green Beans 5lb","w":"FRESH POINT","f":3},{"n":"Red Cabbage Each","w":"FRESH POINT","f":3},{"n":"Brussel Sprouts 5lb","w":"FRESH POINT","f":3},{"n":"LEMON 115 S COUNT CA","w":"VWP","f":2},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":2},{"n":"Brussel Sprouts 25lb BC","w":"PT","f":1},{"n":"Arugula 2lb","w":"NAP","f":1},{"n":"Beets 25LB","w":"VWP","f":1},{"n":"Green O 3ct","w":"FRESH POINT","f":1},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":1},{"n":"Thyme 1lb","w":"NAP","f":1},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":1},{"n":"Green Pepper 5lb","w":"FRESH POINT","f":1},{"n":"Zuccini 5lb","w":"FRESH POINT","f":1},{"n":"Brocoli Each","w":"FRESH POINT","f":1},{"n":"Tomatoes Beefsteak 15lb","w":"FRESH POINT","f":1}],"LA CASITA":[{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":15},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":13},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":13},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":10},{"n":"POBLANO PEPPERS MEX WB 38 LBS","w":"VWP","f":10},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":7},{"n":"Zuccini 5lb","w":"FRESH POINT","f":5},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX WB 38 LBS","w":"VWP","f":4},{"n":"CUCUMBERS LE MED  12'S","w":"VWP","f":3},{"n":"POTATO KENNEBEC 50 LB","w":"VWP","f":3},{"n":"Red onion 5LB","w":"FRESH POINT","f":3},{"n":"Red Pepper 5lb","w":"FRESH POINT","f":2},{"n":"GREEN CABBAGE GREEN US AZ 45 LB","w":"VWP","f":2},{"n":"ORANGES 88´S Victor","w":"VWP","f":1}],"MALONES":[{"n":"LETTUCE  SPRING MIX 3LBS (BAG)","w":"VWP","f":21},{"n":"Cilantro Each","w":"FRESH POINT","f":17},{"n":"CUCUMBERS LE MED  12'S","w":"VWP","f":14},{"n":"Strawberry 1lb","w":"FRESH POINT","f":14},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":14},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":12},{"n":"Brocoli Each","w":"FRESH POINT","f":11},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":11},{"n":"LEMON 115 S COUNT CA","w":"VWP","f":10},{"n":"Basil 4oz","w":"FRESH POINT","f":9},{"n":"MEDLEY TOMATOES 12 X 1PT","w":"VWP","f":9},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":9},{"n":"LETTUCE  ROMAINE HEARTS 12/3CT","w":"VWP","f":9},{"n":"ARUGULA 2 x 2LB","w":"FRESH POINT","f":8},{"n":"CARROT JBO CHINA 10KG","w":"VWP","f":8},{"n":"Parsley 3ct US","w":"FRESH POINT","f":8},{"n":"Heirloom Tomato 11Lb","w":"FD","f":8},{"n":"Blueberry 6oz","w":"FRESH POINT","f":8},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":7},{"n":"Mint 4oz","w":"FRESH POINT","f":7},{"n":"Eggplant Japanese 5lb","w":"FRESH POINT","f":6},{"n":"RED  BELL PEPPERS CHOICE MEX 11 LBS","w":"FD","f":6},{"n":"Cauliflowers Each","w":"FRESH POINT","f":6},{"n":"LETTUCE  SPRING MIX 3LBS","w":"LETTUCE  SPRING MIX 3LBS","f":5},{"n":"Celery 3ct","w":"FRESH POINT","f":5},{"n":"Zuccini 5lb","w":"FRESH POINT","f":5},{"n":"Basil 1lb","w":"VWP","f":4},{"n":"Brocolinni 18s","w":"FRESH POINT","f":4},{"n":"MUSHROOMS BROWN JBO 5 LB","w":"PT","f":4},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":4},{"n":"GRAPEFRUIT 56´S COUNT CALIF US","w":"VWP","f":4},{"n":"Shishito Peppers 10lb","w":"VWP","f":4},{"n":"Red thai Chilli 2lb","w":"FRESH POINT","f":4},{"n":"Tofu Puffs","w":"NAP","f":3},{"n":"Beets 5lb","w":"FRESH POINT","f":3},{"n":"Mint 1lb","w":"FRESH POINT","f":3},{"n":"ORANGES 88´S Victor","w":"VWP","f":3},{"n":"ORANGES 72´S Victor","w":"VWP","f":3},{"n":"Potato Baker 100 Ct 5lb","w":"FRESH POINT","f":3},{"n":"Shishito Peppers 5lb","w":"FRESH POINT","f":2},{"n":"Beets Gold 5lb","w":"FRESH POINT","f":2},{"n":"Plantain 50 Lbs","w":"VWP","f":2},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":2},{"n":"Heirloom Tomato 12 x 1pt","w":"FRESH POINT","f":2},{"n":"Granny Smith Green Apple 5lb","w":"FRESH POINT","f":2},{"n":"Rosemary 1lb","w":"FRESH POINT","f":2},{"n":"ORANGES 88´S COUNT CALIF US","w":"ORANGES 88´S COUNT CALIF US","f":1},{"n":"Fennel 24ct","w":"VWP","f":1},{"n":"Thyme 4oz","w":"FRESH POINT","f":1},{"n":"GREEN CABBAGE GREEN US AZ 45 LB","w":"VWP","f":1},{"n":"POTATO RUSSET WASH 70'S 50lb","w":"VWP","f":1},{"n":"Chives 1lb","w":"NAP","f":1},{"n":"BANANAS PLANTAINT ECUADOR 48 LB","w":"VWP","f":1},{"n":"Shallots 5lb","w":"FRESH POINT","f":1},{"n":"Chives 4oz","w":"FRESH POINT","f":1},{"n":"Ginger 5Lb","w":"FRESH POINT","f":1},{"n":"Fennel 3Ct","w":"FRESH POINT","f":1},{"n":"Green Cabbage Each","w":"FRESH POINT","f":1},{"n":"Thyme 1lb","w":"NAP","f":1}],"MARGARITAS":[{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":9},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":3},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":1}],"MI CASA":[{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":21},{"n":"ONION WHITE  JBO WASH 50 LBS","w":"FD","f":18},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":16},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":16},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":16},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":15},{"n":"CUCUMBERS LE MED  12'S","w":"VWP","f":15},{"n":"MUSHROOMS BROWN JBO 5 LB","w":"PT","f":15},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":14},{"n":"LETTUCE  ROMAINE HEARTS 12/3CT","w":"VWP","f":14},{"n":"Lemons 5lb","w":"FRESH POINT","f":11},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":7},{"n":"RASPBERRY 6 OZ","w":"FRESH POINT","f":6},{"n":"SERRANO PEPPERS SERRANO MEX 10 LBS","w":"VWP","f":6},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":6},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":5},{"n":"RED  BELL PEPPERS CHOICE MEX 11 LBS","w":"FD","f":5},{"n":"YELLOW  BELL PEPPERS BC 11 LBS","w":"VWP","f":4},{"n":"PINEAPPLE, 8 CT","w":"VWP","f":2},{"n":"Red Cabbage Each","w":"FRESH POINT","f":2},{"n":"Cilantro Each","w":"FRESH POINT","f":2},{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":1},{"n":"PINEAPPLE, 6 CT","w":"VWP","f":1},{"n":"LETTUCE  ROMAINE LINER USA 24 CT","w":"VWP","f":1}],"QUERIDA":[{"n":"Lettuce Iceberg 3ct","w":"FRESH POINT","f":20},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":20},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":18},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":18},{"n":"Radish 3 ct","w":"FRESH POINT","f":14},{"n":"MUSHROOMS WHITE JBO 5 LB","w":"FRESH POINT","f":13},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":12},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":11},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":10},{"n":"Cilantro Each","w":"FRESH POINT","f":10},{"n":"Serrano 1 lb","w":"FRESH POINT","f":7},{"n":"Red Pepper 5lb","w":"FRESH POINT","f":4},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":3},{"n":"MUSHROOMS BROWN JBO 5 LB","w":"PT","f":1},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":1}],"QUERIDA YVR":[{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":1},{"n":"Garlic Whole","w":"VWP","f":1},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":1},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":1}],"SABINA":[{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":3},{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":2},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":2},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":2},{"n":"Cilantro Each","w":"FRESH POINT","f":2},{"n":"POBLANO PEPPERS MEX 10 LBS","w":"VWP","f":1},{"n":"Serrano 1 lb","w":"FRESH POINT","f":1},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":1},{"n":"Radish 3 ct","w":"FRESH POINT","f":1}],"SALSA&A":[{"n":"Cilantro Each","w":"FRESH POINT","f":10},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":10},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":8},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":7},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":5},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":4},{"n":"Strawberry 1lb","w":"FRESH POINT","f":3},{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":3},{"n":"RED  BELL PEPPERS CHOICE MEX 11 LBS","w":"FD","f":2},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":2},{"n":"YELLOW  BELL PEPPERS BC 11 LBS","w":"VWP","f":2},{"n":"Oranges 5lb","w":"FRESH POINT","f":2},{"n":"Carrot 5LB","w":"FRESH POINT","f":1},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":1},{"n":"Green Pepper 5lb","w":"FRESH POINT","f":1}],"SEYMOUR":[{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":26},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":24},{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":23},{"n":"Cilantro Each","w":"FRESH POINT","f":22},{"n":"Limes 5lb","w":"FRESH POINT","f":16},{"n":"MUSHROOMS OYSTER 5 LB","w":"VWP","f":15},{"n":"Parsley 4oz","w":"FRESH POINT","f":14},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":13},{"n":"MUSHROOMS BROWN JBO 5 LB","w":"PT","f":13},{"n":"Juice Lime 1/2 Gal","w":"FRESH POINT","f":11},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":9},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":8},{"n":"Carrot 5LB","w":"FRESH POINT","f":7},{"n":"Grapefruit 4ct","w":"FRESH POINT","f":6},{"n":"Swiss Chard Tricolor","w":"FRESH POINT","f":5},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":5},{"n":"Pineapple Each","w":"FRESH POINT","f":4},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":4},{"n":"RASPBERRY 12 X 6 OZ","w":"VWP","f":4},{"n":"HABANERO PEPPERS HABANERO MEX 10 LBS","w":"VWP","f":3},{"n":"Strawberry 1lb","w":"FRESH POINT","f":3},{"n":"RASPBERRY 6 OZ","w":"FRESH POINT","f":2},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":2},{"n":"Honey Dew Each","w":"FRESH POINT","f":1},{"n":"Mint 4oz","w":"FRESH POINT","f":1},{"n":"Kiwi 6 ct","w":"FRESH POINT","f":1},{"n":"Basil 4oz","w":"FRESH POINT","f":1},{"n":"Green Cabbage Each","w":"FRESH POINT","f":1},{"n":"STRAWBERRY 8 X 1LB","w":"VWP","f":1}],"T LOUNGE":[{"n":"Cucumber 3ct","w":"FRESH POINT","f":7},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":7},{"n":"Cilantro Each","w":"FRESH POINT","f":6},{"n":"Mint 4oz","w":"FRESH POINT","f":6},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":4},{"n":"Red Cabbage Each","w":"FRESH POINT","f":3},{"n":"Mango Each","w":"FRESH POINT","f":3},{"n":"Pineapple Each","w":"FRESH POINT","f":3},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":3},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":3},{"n":"SERRANO PEPPERS SERRANO MEX 10 LBS","w":"VWP","f":3},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":2},{"n":"Oranges 5lb","w":"FRESH POINT","f":2},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":2},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":2},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":2},{"n":"Strawberry 1lb","w":"FRESH POINT","f":2},{"n":"Radish 3 ct","w":"FRESH POINT","f":2},{"n":"Celery 3ct","w":"FRESH POINT","f":2},{"n":"Grapefruit 4ct","w":"FRESH POINT","f":1},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":1},{"n":"Red onion 5LB","w":"FRESH POINT","f":1},{"n":"Green Pepper 5lb","w":"FRESH POINT","f":1},{"n":"Lettuce Iceberg 3ct","w":"FRESH POINT","f":1},{"n":"Red Pepper 5lb","w":"FRESH POINT","f":1},{"n":"Yellow Pepper 5lb","w":"FRESH POINT","f":1}],"TAPAT SURREY":[{"n":"Limes 5lb","w":"FRESH POINT","f":5},{"n":"TOMATILLO MEX 10 LB","w":"VWP","f":5},{"n":"BANANAS PLANTAINT ECUADOR 48 LB","w":"VWP","f":4},{"n":"AVOCADOES HASS MEX 20´S GREEN","w":"VWP","f":3},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":2},{"n":"POBLANO PEPPERS MEX 10 LBS","w":"VWP","f":2},{"n":"Cilantro Each","w":"FRESH POINT","f":1},{"n":"SERRANO PEPPERS SERRANO MEX 10 LBS","w":"VWP","f":1}],"TAPATIOS":[{"n":"AVOCADOES HASS MEX 20´S GREEN","w":"VWP","f":1},{"n":"Cilantro Each","w":"FRESH POINT","f":1},{"n":"Limes 5lb","w":"FRESH POINT","f":1},{"n":"POBLANO PEPPERS MEX 10 LBS","w":"VWP","f":1},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":1},{"n":"Yellow Onion 5lb","w":"FRESH POINT","f":1}],"TAPATIOS OAK":[{"n":"Limes 5lb","w":"FRESH POINT","f":8},{"n":"Cilantro Each","w":"FRESH POINT","f":7},{"n":"POBLANO PEPPERS MEX 10 LBS","w":"VWP","f":7},{"n":"TOMATILLO MEX 10 LB","w":"VWP","f":5},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":5},{"n":"Yellow Onion 5lb","w":"FRESH POINT","f":5},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":3},{"n":"Red onion 5LB","w":"FRESH POINT","f":3},{"n":"SERRANO PEPPERS SERRANO MEX 10 LBS","w":"VWP","f":3},{"n":"AVOCADOES HASS MEX 20´S GREEN","w":"VWP","f":3},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":3},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":1}],"TCOCINA":[{"n":"Cilantro Each","w":"FRESH POINT","f":19},{"n":"Lettuce Iceberg 3ct","w":"FRESH POINT","f":15},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":14},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":13},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":10},{"n":"Red Cabbage Each","w":"FRESH POINT","f":10},{"n":"Pineapple Each","w":"FRESH POINT","f":8},{"n":"Juice Lime 1/2 Gal","w":"FRESH POINT","f":8},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":8},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":7},{"n":"Potato Baker 100 Ct 5lb","w":"FRESH POINT","f":6},{"n":"Radish 3 ct","w":"FRESH POINT","f":6},{"n":"Mint 4oz","w":"FRESH POINT","f":4},{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":2},{"n":"PINEAPPLE, 8 CT","w":"VWP","f":2},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":2},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":1},{"n":"SERRANO PEPPERS SERRANO MEX 10 LBS","w":"VWP","f":1},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":1},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":1}],"UNIONLAT":[{"n":"AVOCADOES HASS MEX 48´S","w":"GBF","f":12},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":7},{"n":"RED  BELL PEPPERS CHOICE MEX 11 LBS","w":"FD","f":7},{"n":"CELERY 24 CT","w":"VWP","f":4},{"n":"CORN BI COLOR CORN 48S","w":"VWP","f":3},{"n":"GREEN ONION MED MEX 48'S","w":"VWP","f":3},{"n":"CORN BI COLOR CORN 12x4S","w":"VWP","f":3},{"n":"POTATO POTATO RUSSET CELLO BC 10/5 LBS","w":"VWP","f":3},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":3},{"n":"Coleslaw 3 Colour Taylor Farms 12 x 14oz","w":"FP Grande","f":3},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":2},{"n":"POTATO YUKON GOLD 50 LB","w":"VWP","f":2},{"n":"BANANAS PLANTAINT ECUADOR 48 LB","w":"VWP","f":2},{"n":"Potato Baker 100 Ct 5lb","w":"FRESH POINT","f":1},{"n":"Frozen Corn in the cob 48´s","w":"FRESH POINT","f":1},{"n":"Rainbow Coleslaw 5lb","w":"FRESH POINT","f":1},{"n":"Cilantro Each","w":"FRESH POINT","f":1},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":1}],"YUKON":[{"n":"Lettuce Romaine 3ct","w":"FRESH POINT","f":21},{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":21},{"n":"Juice Lime 1/2 Gal","w":"FRESH POINT","f":18},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":18},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":17},{"n":"Green O 3ct","w":"FRESH POINT","f":16},{"n":"MUSHROOMS BROWN JBO 5 LB","w":"PT","f":15},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":14},{"n":"Lemons 5lb","w":"FRESH POINT","f":13},{"n":"Red onion 5LB","w":"FRESH POINT","f":12},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":10},{"n":"Tomato Grape 1lb","w":"FRESH POINT","f":10},{"n":"Carrot 5LB","w":"FRESH POINT","f":9},{"n":"CUCUMBERS LE MED  12'S","w":"VWP","f":9},{"n":"Mandarin 5lb","w":"FRESH POINT","f":9},{"n":"Brocolinni 18s","w":"FRESH POINT","f":7},{"n":"MUSHROOMS OYSTER 5 LB","w":"VWP","f":7},{"n":"PINEAPPLE, 8 CT","w":"VWP","f":7},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX WB 38 LBS","w":"VWP","f":7},{"n":"Pineapple Each","w":"FRESH POINT","f":7},{"n":"MUSHROOMS PORTOBELLA 5 LB","w":"VWP","f":6},{"n":"Serrano 1 lb","w":"FRESH POINT","f":6},{"n":"Potato Baker 100 Ct 5lb","w":"FRESH POINT","f":6},{"n":"Cucumber 3ct","w":"FRESH POINT","f":5},{"n":"Rosemary 4oz","w":"FRESH POINT","f":5},{"n":"GREEN PEPPER CHOICE 22LBS MEX","w":"VWP","f":5},{"n":"PINEAPPLE, 6 CT","w":"VWP","f":5},{"n":"ZUCCHINI  GREEN SQUASH BC 25 lb","w":"VWP","f":4},{"n":"Dill 4oz","w":"FRESH POINT","f":4},{"n":"RED  BELL PEPPERS CHOICE MEX 1/9 BU","w":"VWP","f":4},{"n":"GARLIC CHINA PEELED 6 x 5 LB","w":"VWP","f":3},{"n":"Mushroom White #3","w":"FRESH POINT","f":3},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":3},{"n":"Oranges 5lb","w":"FRESH POINT","f":3},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":3},{"n":"POBLANO PEPPERS MEX 10 LBS","w":"VWP","f":2},{"n":"TOMATILLO MEX 10 LB","w":"VWP","f":2},{"n":"CARROT 50 lbs BAG","w":"VWP","f":2},{"n":"Celery 3ct","w":"FRESH POINT","f":1},{"n":"CAULIFLOWER HEADS 12 S","w":"FD","f":1},{"n":"Basil 1lb","w":"VWP","f":1},{"n":"Ginger 5Lb","w":"FRESH POINT","f":1},{"n":"Granny Smith Green Apple 64ct","w":"VWP","f":1},{"n":"Grapefruit 4ct","w":"FRESH POINT","f":1},{"n":"YELLOW  BELL PEPPERS BC 11 LBS","w":"VWP","f":1},{"n":"CORN BI COLOR CORN 12x4S","w":"VWP","f":1},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":1},{"n":"Mushroom Cremini #1","w":"FRESH POINT","f":1},{"n":"MUSHROOMS ENOKI CHINA 25x200","w":"VWP","f":1},{"n":"HABANERO PEPPERS HABANERO MEX 10 LBS","w":"VWP","f":1},{"n":"Beets 5lb","w":"FRESH POINT","f":1},{"n":"DAIKON (HORSERADISH) 40 lbs","w":"VWP","f":1},{"n":"CORN BI COLOR CORN 48S","w":"VWP","f":1}],"ZAPOTECA":[{"n":"TOMATOES  ROMA MED MEX 25 LBS","w":"FD","f":19},{"n":"PERSIAN LIME MEX 200´S","w":"VWP","f":18},{"n":"CILANTRO 60 CT (BOSK)","w":"VWP","f":17},{"n":"ONION RED  JBO WASH 25 LBS","w":"VWP","f":16},{"n":"RED  BELL PEPPERS CHOICE MEX 11 LBS","w":"FD","f":15},{"n":"AVOCADOES HASS MEX 60´S RTU","w":"GBF","f":15},{"n":"CORN BI COLOR CORN 12x4S","w":"VWP","f":14},{"n":"JALAPEÑO PEPPERS JALAPEÑO MEX 10 LBS","w":"VWP","f":14},{"n":"ONION YELLOW JBO WASH 50 LBS","w":"VWP","f":14},{"n":"Parsley 3ct US","w":"FRESH POINT","f":14},{"n":"Strawberry 1lb","w":"FRESH POINT","f":14},{"n":"Pineapple Each","w":"FRESH POINT","f":14},{"n":"Green Pepper 5lb","w":"FRESH POINT","f":13},{"n":"Radish 3 ct","w":"FRESH POINT","f":12},{"n":"Red Cabbage Each","w":"FRESH POINT","f":12},{"n":"CUCUMBERS LE MED  12'S","w":"VWP","f":11},{"n":"Grapefruit 4ct","w":"FRESH POINT","f":11},{"n":"MUSHROOMS WHITE JBO 5 LB","w":"FRESH POINT","f":8},{"n":"Oranges 5lb","w":"FRESH POINT","f":8},{"n":"Garlic Peeled 5Lb","w":"FRESH POINT","f":8},{"n":"Mint 4oz","w":"FRESH POINT","f":7},{"n":"Cucumber 3ct","w":"FRESH POINT","f":6},{"n":"AVOCADOES HASS MEX 60´S  GREEN","w":"GBF","f":5},{"n":"Potatoes Red 5lb","w":"FRESH POINT","f":5},{"n":"Brocolinni 18s","w":"FRESH POINT","f":5},{"n":"Blueberry 6oz","w":"FRESH POINT","f":5},{"n":"CORN BI COLOR CORN 48S","w":"VWP","f":5},{"n":"Rosemary 4oz","w":"FRESH POINT","f":5},{"n":"TOMATILLO MEX 10 LB","w":"VWP","f":4},{"n":"Carrot 5LB","w":"FRESH POINT","f":4},{"n":"POBLANO PEPPERS MEX 10 LBS","w":"VWP","f":3},{"n":"Sweet Potatoes 5LB","w":"FRESH POINT","f":3},{"n":"PINEAPPLE, 8 CT","w":"VWP","f":2},{"n":"Granny Smith Green Apple 5lb","w":"FRESH POINT","f":2},{"n":"Plantain 50 Lbs","w":"VWP","f":2},{"n":"Mushroom White #1","w":"FRESH POINT","f":2},{"n":"TOMATILLO MEX W/B (BK) 38 LB","w":"VWP","f":2},{"n":"Acorn Squash per lb (2lbs per unit aprox)","w":"FRESH POINT","f":1},{"n":"HABANERO PEPPERS HABANERO MEX 10 LBS","w":"VWP","f":1},{"n":"SERRANO PEPPERS SERRANO MEX 10 LBS","w":"VWP","f":1},{"n":"Beets 5lb","w":"FRESH POINT","f":1},{"n":"BANANAS PLANTAINT ECUADOR 48 LB","w":"VWP","f":1},{"n":"Cilantro Each","w":"FRESH POINT","f":1},{"n":"MUSHROOMS BROWN JBO 5 LB","w":"PT","f":1},{"n":"AVOCADOES HASS MEX 20´S RTU","w":"GBF","f":1}]};
+
+// ══ LANGUAGE STRINGS ══
+const EN_CLIENTS = new Set(['MALONES','CAMBIE','MARGARITAS']);
+
+const T = {
+  es: {
+    searchPlaceholder: 'Buscar producto...',
+    inOrder: 'En tu pedido',
+    allProducts: 'Todos los productos',
+    noResults: 'Sin resultados para',
+    reviewTitle: 'Tu pedido',
+    notesLabel: '📝 Notas o instrucciones especiales (opcional)',
+    notesPlaceholder: 'Ej: aguacates bien maduros, cambiar limón por lima...',
+    infoDelivery: '⏰ Tu pedido será preparado para entrega mañana en la mañana.',
+    btnConfirm: 'Enviar pedido ✓',
+    btnBack: '← Seguir agregando',
+    okTitle: '¡Pedido enviado!',
+    okSub: (client, n, date) => `Recibimos tu pedido de <strong>${n} producto${n!==1?'s':''}</strong>.<br>Entrega: <strong>${date}</strong>`,
+    waBtnTxt: 'Enviar confirmación por WhatsApp',
+    btnNew: 'Hacer otro pedido',
+    headerDate: (date) => `Pedido para: ${date}`,
+    bottomBar: 'Ver mi pedido',
+    headerPill: (n) => `${n} producto${n!==1?'s':''}`,
+    unkTitle: 'Link no reconocido',
+    unkSub: 'Este link no corresponde a ningún cliente registrado. Contacta a Fresh Box para recibir tu link personalizado.',
+    overlayTxt: 'Enviando pedido...',
+    confirmMsg: (client, date, items, notes) => {
+      let msg = `🥦 *Pedido Fresh Box*\n📍 ${client}\n📅 Entrega: ${date}\n\n`;
+      items.forEach(([n,q]) => { msg += `• ${n}: *${q}*\n`; });
+      if (notes) msg += `\n📝 ${notes}`;
+      return msg;
+    }
+  },
+  en: {
+    searchPlaceholder: 'Search product...',
+    inOrder: 'In your order',
+    allProducts: 'All products',
+    noResults: 'No results for',
+    reviewTitle: 'Your order',
+    notesLabel: '📝 Special notes or instructions (optional)',
+    notesPlaceholder: 'e.g. avocados fully ripe, substitute lime for lemon...',
+    infoDelivery: '⏰ Your order will be ready for delivery tomorrow morning.',
+    btnConfirm: 'Send order ✓',
+    btnBack: '← Keep adding items',
+    okTitle: 'Order sent!',
+    okSub: (client, n, date) => `We received your order of <strong>${n} item${n!==1?'s':''}</strong>.<br>Delivery: <strong>${date}</strong>`,
+    waBtnTxt: 'Send confirmation via WhatsApp',
+    btnNew: 'Place another order',
+    headerDate: (date) => `Order for: ${date}`,
+    bottomBar: 'Review my order',
+    headerPill: (n) => `${n} item${n!==1?'s':''}`,
+    unkTitle: 'Link not recognized',
+    unkSub: 'This link does not match any registered client. Contact Fresh Box to receive your personalized link.',
+    overlayTxt: 'Sending order...',
+    confirmMsg: (client, date, items, notes) => {
+      let msg = `🥦 *Fresh Box Order*\n📍 ${client}\n📅 Delivery: ${date}\n\n`;
+      items.forEach(([n,q]) => { msg += `• ${n}: *${q}*\n`; });
+      if (notes) msg += `\n📝 ${notes}`;
+      return msg;
+    }
+  }
+};
+
+// ══ STATE ══
+let clientId = null;
+let lang = 'es';
+let L = T.es;
+let clientProducts = [];
+let quantities = {};
+let rerenderTimer = null;
+let confirmMsg = '';
+
+// ══ INIT ══
+(function init() {
+  const params = new URLSearchParams(window.location.search);
+  const c = (params.get('client') || '').toUpperCase().trim();
+
+  lang = EN_CLIENTS.has(c) ? 'en' : 'es';
+  L = T[lang];
+
+  const now = new Date();
+  const tomorrow = new Date(now.getTime() + 86400000);
+  const locale = lang === 'en' ? 'en-CA' : 'es-MX';
+  const dateOpts = {weekday:'long', day:'numeric', month:'long'};
+  const dateStr = tomorrow.toLocaleDateString(locale, dateOpts);
+
+  document.getElementById('hdrDate').textContent = L.headerDate(dateStr);
+  document.getElementById('searchInp').placeholder = L.searchPlaceholder;
+  document.getElementById('btnMainTxt').textContent = L.bottomBar;
+  document.getElementById('revTitle').textContent = L.reviewTitle;
+  document.getElementById('notesLbl').textContent = L.notesLabel;
+  document.getElementById('notesInp').placeholder = L.notesPlaceholder;
+  document.getElementById('infoBox').textContent = L.infoDelivery;
+  document.getElementById('btnConfirm').textContent = L.btnConfirm;
+  document.getElementById('btnBack').textContent = L.btnBack;
+  document.getElementById('okTitle').textContent = L.okTitle;
+  document.getElementById('waBtnTxt').textContent = L.waBtnTxt;
+  document.getElementById('btnNew').textContent = L.btnNew;
+  document.getElementById('overlayTxt').textContent = L.overlayTxt;
+  document.getElementById('unkTitle').textContent = L.unkTitle;
+  document.getElementById('unkSub').textContent = L.unkSub;
+
+  if (!c || !CATALOG[c]) {
+    showScreen('sUnknown');
+    return;
+  }
+
+  clientId = c;
+  clientProducts = CATALOG[c];
+  document.getElementById('hdrClient').textContent = c;
+  document.title = `Fresh Box — ${c}`;
+  document.getElementById('hdrPill').textContent = L.headerPill(0);
+
+  renderList(clientProducts);
+  window._deliveryDate = dateStr;
+})();
+
+// ══ RENDER ══
+function renderList(prods) {
+  const container = document.getElementById('prodList');
+  const isSearch = document.getElementById('searchInp').value.trim() !== '';
+
+  if (!prods.length) {
+    const q = document.getElementById('searchInp').value.trim();
+    container.innerHTML = `<div class="empty-state">${L.noResults} "<strong>${q}</strong>"</div>`;
+    return;
+  }
+
+  let html = '';
+  if (!isSearch) {
+    const withQ = prods.filter(p => quantities[p.n] > 0);
+    const without = prods.filter(p => !quantities[p.n]);
+    if (withQ.length) {
+      html += `<div class="sec-label">${L.inOrder}</div>`;
+      withQ.forEach(p => { html += rowHTML(p); });
+      html += `<div class="sec-label">${L.allProducts}</div>`;
+      without.forEach(p => { html += rowHTML(p); });
+    } else {
+      without.forEach(p => { html += rowHTML(p); });
+    }
+  } else {
+    prods.forEach(p => { html += rowHTML(p); });
+  }
+  container.innerHTML = html;
+}
+
+function rowHTML(p) {
+  const qty = quantities[p.n] || 0;
+  const on = qty > 0;
+  const esc = p.n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  return `<div class="prod-row${on?' on':''}" id="row_${CSS.escape(p.n)}">
+    <div class="prod-name${on?' on':''}">${p.n}</div>
+    <div class="qty-wrap">
+      <button class="q-btn m" ontouchstart="" onclick="adj('${esc}',-1)">−</button>
+      <input class="q-inp${on?' on':''}" type="number" min="0" value="${qty||''}"
+        placeholder="0" id="qi_${CSS.escape(p.n)}"
+        oninput="onInp(this,'${esc}')" onfocus="this.select()" />
+      <button class="q-btn p" ontouchstart="" onclick="adj('${esc}',1)">+</button>
+    </div>
+  </div>`;
+}
+
+// ══ QTY ══
+function adj(name, d) {
+  const cur = quantities[name] || 0;
+  const next = Math.max(0, cur + d);
+  next === 0 ? delete quantities[name] : quantities[name] = next;
+  patchRow(name, next);
+  updateUI();
+  scheduleSoftRerender();
+}
+
+function onInp(el, name) {
+  const v = parseInt(el.value) || 0;
+  v <= 0 ? delete quantities[name] : quantities[name] = v;
+  const row = document.getElementById('row_' + CSS.escape(name));
+  el.classList.toggle('on', v > 0);
+  if (row) {
+    row.classList.toggle('on', v > 0);
+    const nm = row.querySelector('.prod-name');
+    if (nm) nm.classList.toggle('on', v > 0);
+  }
+  updateUI();
+  scheduleSoftRerender();
+}
+
+function patchRow(name, qty) {
+  const inp = document.getElementById('qi_' + CSS.escape(name));
+  const row = document.getElementById('row_' + CSS.escape(name));
+  const nm = row && row.querySelector('.prod-name');
+  const on = qty > 0;
+  if (inp) { inp.value = qty || ''; inp.classList.toggle('on', on); }
+  if (row) row.classList.toggle('on', on);
+  if (nm) nm.classList.toggle('on', on);
+}
+
+function scheduleSoftRerender() {
+  clearTimeout(rerenderTimer);
+  rerenderTimer = setTimeout(() => {
+    if (!document.getElementById('searchInp').value.trim()) renderList(clientProducts);
+  }, 700);
+}
+
+// ══ FILTER ══
+function doFilter() {
+  const q = document.getElementById('searchInp').value.toLowerCase().trim();
+  renderList(q ? clientProducts.filter(p => p.n.toLowerCase().includes(q)) : clientProducts);
+}
+
+// ══ UI UPDATES ══
+function updateUI() {
+  const count = Object.keys(quantities).length;
+  const total = Object.values(quantities).reduce((a,b)=>a+b,0);
+  document.getElementById('hdrPill').textContent = L.headerPill(count);
+  document.getElementById('botPill').textContent = `${total}`;
+  document.getElementById('botBar').classList.toggle('off', count === 0);
+}
+
+// ══ REVIEW ══
+function goToReview() {
+  const items = Object.entries(quantities).filter(([,v])=>v>0);
+  if (!items.length) return;
+  document.getElementById('revItems').innerHTML = items.map(([n,q]) =>
+    `<div class="rev-row"><span class="rev-name">${n}</span><span class="rev-qty">${q}</span></div>`
+  ).join('');
+  showScreen('sReview');
+  document.getElementById('botBar').classList.add('off');
+  window.scrollTo(0,0);
+}
+
+function goBackToOrder() {
+  showScreen('sOrder');
+  updateUI();
+  window.scrollTo(0,0);
+}
+
+// ══ CONFIRM ══
+async function confirmOrder() {
+  const items = Object.entries(quantities).filter(([,v])=>v>0);
+  const notes = document.getElementById('notesInp').value.trim();
+  const date = window._deliveryDate || '';
+
+  confirmMsg = L.confirmMsg(clientId, date, items, notes);
+
+  // Show overlay
+  document.getElementById('overlay').classList.add('on');
+
+  const orderPayload = {
+    client: clientId,
+    deliveryDate: date,
+    timestamp: new Date().toISOString(),
+    lang: lang,
+    items: items.map(([name, qty]) => ({ name, qty })),
+    notes: notes
+  };
+
+  await sendToSheets(orderPayload);
+
+  document.getElementById('overlay').classList.remove('on');
+
+  // Success screen
+  const n = items.length;
+  document.getElementById('okSub').innerHTML = L.okSub(clientId, n, date);
+  showScreen('sOk');
+  window.scrollTo(0,0);
+}
+
+// ══ GOOGLE SHEETS INTEGRATION ══
+async function sendToSheets(payload) {
+  // ┌─────────────────────────────────────────────────────────────┐
+  // │  PASO 1: Despliega el Apps Script en Google Sheets          │
+  // │  PASO 2: Reemplaza la URL de abajo con tu Web App URL       │
+  // └─────────────────────────────────────────────────────────────┘
+  const SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbyDEUoCYrnzPlsQROwZG-zAnQL82RGWiZv7I3XrIfXa9FQ75vKvDQyoVD2PZgEF2o55/exec'; // e.g. https://script.google.com/macros/s/AK.../exec
+
+  if (!SHEETS_WEBHOOK || SHEETS_WEBHOOK === 'TU_URL_AQUI') {
+    // Dev mode: just log
+    console.log('📦 Order payload:', JSON.stringify(payload, null, 2));
+    await new Promise(r => setTimeout(r, 800)); // simulate delay
+    return;
+  }
+
+  try {
+    await fetch(SHEETS_WEBHOOK, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch(e) {
+    console.error('Sheets error:', e);
+  }
+}
+
+// ══ WHATSAPP CONFIRM ══
+function sendWA() {
+  // Replace with your WhatsApp Business number (no + or spaces)
+  const WA_NUMBER = '12365165836'; // e.g. '16041234567'
+  const url = WA_NUMBER
+    ? `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(confirmMsg)}`
+    : `https://wa.me/?text=${encodeURIComponent(confirmMsg)}`;
+  window.open(url, '_blank');
+}
+
+// ══ RESET ══
+function resetAll() {
+  quantities = {};
+  document.getElementById('notesInp').value = '';
+  document.getElementById('searchInp').value = '';
+  renderList(clientProducts);
+  updateUI();
+  showScreen('sOrder');
+  window.scrollTo(0,0);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
